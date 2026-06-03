@@ -1,0 +1,18 @@
+{
+  "projects": {
+    "default": "f--asessment-portal"
+  },
+  "targets": {
+    "f--asessment-portal": {
+      "hosting": {
+        "main": [
+          "upstaff-assessment-portal"
+        ],
+        "subdomain": [
+          "f--asessment-portal"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

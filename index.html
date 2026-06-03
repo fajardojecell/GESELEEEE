@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <style>
+    body {
+      visibility: hidden;
+    }
+  </style>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/x-icon" href="img/symbolic_mark_light.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>upstaff Assessment Portal</title>
+
+
+  <!-- test -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Roboto+Condensed:ital,wght@0,100..900;1,100..900&display=swap"
+    rel="stylesheet">
+
+  <script type="module">
+    import { initAuthGate } from "./auth.js";
+    initAuthGate();
+  </script>
+</head>
+
+<body data-theme="dark">
+
+  <!-- NAV -->
+  <nav>
+    <img class="logo-upstaff logo-dark-mode" src="Logo-Footer.png" width="150">
+    <img class="logo-upstaff logo-light-mode" src="Logo-NavBar.png" width="150">
+    <button class="theme-btn" onclick="toggleTheme()">
+      <svg id="themeIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5" />
+        <line x1="12" y1="1" x2="12" y2="3" />
+        <line x1="12" y1="21" x2="12" y2="23" />
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+        <line x1="1" y1="12" x2="3" y2="12" />
+        <line x1="21" y1="12" x2="23" y2="12" />
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+      </svg>
+      <span id="thLbl">Light</span>
+    </button>
+  </nav>
+
+  <!-- LANDING -->
+  <div id="landing">
+    <h1 class="l-title">
+      <span class="title-accent">ASSESSMENT</span>
+      <br>
+      <span class="portal-outline">PORTAL</span>
+    </h1>
+    </p>
+    <div class="cards">
+
+      <div class="p-card" id="card-typing" onclick="enterPortal('typing')">
+        <div class="p-icon"></div>
+        <div class="p-title">TYPING ASSESSMENT</div>
+
+        <div class="p-tags"><span class="tag">WORD TYPING</span><span class="tag">KNOWLEDGE</span><span
+            class="tag">PROFESSIONAL</span></div>
+        <div class="p-foot">
+          <div class="p-meta"></div>
+
+        </div>
+      </div>
+
+      <div class="p-card" id="card-verbal" onclick="enterPortal('verbal')">
+        <div class="p-icon"></div>
+        <div class="p-title">VERBAL / KNOWLEDGE</div>
+
+        <div class="p-tags"><span class="tag">VERBAL COMM</span><span class="tag">CONFLICT RES.</span><span
+            class="tag">GRAMMAR</span></div>
+        <div class="p-foot">
+          <div class="p-meta"></div>
+
+        </div>
+      </div>
+
+      <div class="p-card" id="card-excel" onclick="enterPortal('excel')">
+        <div class="p-icon"></div>
+        <div class="p-title">EXCEL ASSESSMENT</div>
+
+        <div class="p-tags"></span><span class="tag">Skill Test </span><span class="tag">Practical Test</span></div>
+        <div class="p-foot">
+          <div class="p-meta"></div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PORTAL -->
+  <div id="portal">
+    <div class="p-layout">
+
+      <!-- SIDEBAR -->
+      <aside class="sb">
+        <div class="sb-top">
+          <div class="sb-portal" onclick="goLanding()">PORTAL</div>
+        </div>
+        <div class="sb-sec-lbl">menu</div>
+
+        <div class="sb-group" id="sbg-typing" onclick="toggleGroup('typing')">
+          <span>⌨️TYPING ASSESSMENT</span><span class="sa">▾</span>
+        </div>
+        <div class="sb-kids" id="sbk-typing">
+          <div class="sb-kid" id="nav-ta" onclick="showSec('ta')">
+            Typing Assessment<span class="sk-sub"></span>
+          </div>
+          <div class="sb-kid" id="nav-wt" onclick="showSec('wt')">
+            Word Typing Test<span class="sk-sub"></span>
+          </div>
+          <div class="sb-kid" id="nav-kt" onclick="showSec('kt')">
+            Knowledge Test<span class="sk-sub"></span>
+          </div>
+        </div>
+
+        <div class="sb-locked-row">
+          <span>👤VERBAL / KNOWLEDGE</span><span class="lk-badge">🔒 Locked</span>
+        </div>
+        <div class="sb-locked-row">
+          <span>📊EXCEL ASSESSMENT</span><span class="lk-badge">🔒 Locked</span>
+        </div>
+
+        <div class="sb-foot">
+
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <main class="main">
+        <div class="bc">TYPING ASSESSMENT / <span id="bc">SELECT TEST</span></div>
+        <div class="mb">
+
+          <!-- TYPING ASSESSMENT SELECT -->
+          <div id="sec-ta" class="sec on">
+            <div class="sel-panel-out">
+              <h3>Select Your Test</h3>
+            </div>
+
+
+            <div class="sel-panel" style="margin:0 auto;">
+              <div class="dd">
+                <label>Time Limit</label>
+                <select class="sel" id="ta-time">
+                  <option value="30">30 Seconds Test</option>
+                  <option value="60" selected>1 Minute Test</option>
+                  <option value="120">2 Minutes Test</option>
+                  <option value="180">3 Minutes Test</option>
+                  <option value="300">5 Minutes Test</option>
+                </select>
+                <span class="dda">▾</span>
+              </div>
+              <div class="dd">
+                <label>Difficulty / Type</label>
+                <select class="sel" id="ta-level" onchange="taLevelChange()">
+                  <option value="" selected disabled>-- Select Level --</option>
+                  <option value="easy">Easy Text</option>
+                  <option value="medium">Medium Text</option>
+                  <option value="hard">Hard Text</option>
+                  <option value="story">Story Typing</option>
+                  <option value="professional">Professional</option>
+                </select>
+                <span class="dda">▾</span>
+              </div>
+              <div class="dd" id="ta-sub-wrap" style="display:none;">
+                <label id="ta-sub-label">Professional Subtopic</label>
+                <select class="sel" id="ta-subtopic">
+                  <option value="business">Business</option>
+                  <option value="engineering">Engineering</option>
+                  <option value="legal">Legal</option>
+                  <option value="education">Education</option>
+                  <option value="agriculture">Agriculture</option>
+                  <option value="sports">Sports</option>
+                  <option value="medical">Medical</option>
+                  <option value="law">Law</option>
+                  <option value="coding">Coding</option>
+                </select>
+                <select class="sel" id="ta-story-subtopic" style="display:none;">
+                  <option value="story1">The Little Cloud That Wouldn't Rain</option>
+                  <option value="story2">The Boy Who Collected Sounds</option>
+                  <option value="story3">The Brave Little Pencil</option>
+                  <option value="story4">The Garden That Grew Overnight</option>
+                  <option value="story5">The Lost Key</option>
+                  <option value="story6">The Clock That Ran Backwards</option>
+                  <option value="story7">The Fisherman's Promise</option>
+                  <option value="story8">The Star That Fell Late</option>
+                </select>
+                <span class="dda">▾</span>
+              </div>
+              <button class="go-btn" id="ta-start-btn" onclick="startTA()" disabled>Start Test</button>
+            </div>
+          </div>
+
+          <!-- WORD TYPING TABLE -->
+          <!-- WORD TYPING TABLE -->
+          <div id="sec-wt" class="sec">
+            <div id="wt-setup">
+              <div class="sel-panel-out">
+                <h3>Select Your Test</h3>
+              </div>
+              <div class="sel-panel" style="margin:0 auto;">
+                <div class="dd">
+                  <label>Time Limit</label>
+                  <select class="sel" id="wt-time">
+                    <option value="30">30 Seconds Test</option>
+                    <option value="60" selected>1 Minute Test</option>
+                    <option value="120">2 Minutes Test</option>
+                    
+                  </select>
+                  <span class="dda">▾</span>
+                </div>
+                <div class="dd">
+                  <label>Difficulty</label>
+                  <select class="sel" id="wt-level">
+                    <option value="easy">Easy Text</option>
+                    <option value="medium" selected>Medium Text</option>
+                    <option value="hard">Hard Text</option>
+                  </select>
+                  <span class="dda">▾</span>
+                </div>
+                <button class="go-btn" onclick="startWT()">Start Test</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KNOWLEDGE TEST -->
+          <!-- KNOWLEDGE TEST -->
+          <div id="sec-kt" class="sec">
+            <div id="kt-setup">
+              <div class="sel-panel-out">
+                <h3>Select Your Test</h3>
+              </div>
+              <div class="sel-panel" style="margin:0 auto;">
+                <div class="dd">
+                  <div class="dd" style="position:relative;"></div>
+                  <label>Test Set</label>
+                  <select class="sel" id="kt-set" size="1" onchange="ktSetChange()">
+
+                    <option value="" disabled selected>-- Choose Test Set --</option>
+                    <option value="sva1">Subject-Verb Agreement </option>
+                    <option value="comp1">Comprehensive English </option>
+                    <option value="gram1">Grammar & Knowledge-Based</option>
+                    <option value="sva2">Subject-Verb Agreement – Advanced </option>
+                  </select>
+                  <span class="dda" style="top:calc(50% + 14px);right:16px;transform:translateY(-50%);">▾</span>
+                </div>
+                <button class="go-btn" id="kt-start-btn" onclick="startKT()" disabled>Start Test</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Submitted!</div>
+</body>
+<script src="app.js"></script>
+
+</html>
