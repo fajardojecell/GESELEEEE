@@ -2150,10 +2150,15 @@ const sendToSheets = saveSubmission; // ← PASTE HERE
 const SHEET_URL =
   "https://script.google.com/macros/s/AKfycbyHbAf1JW4a8PcmLCszCcevxS1d40Kjeml3p6EbUdQGiS2IA_GXyi8HYavFQ7ntQq3O/exec";
 
-async function saveSubmission(payload) {
+  async function saveSubmission(payload) {
   try {
     const name = sessionStorage.getItem("applicantName") || "Unknown";
-    const body = JSON.stringify({ action: "saveAssessment", name, ...payload });
+    let sessionId = sessionStorage.getItem("sessionId");
+    if (!sessionId) {
+      sessionId = name + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      sessionStorage.setItem("sessionId", sessionId);
+    }
+    const body = JSON.stringify({ action: "saveAssessment", name, sessionId, ...payload });
     await fetch(SHEET_URL, {
       method: "POST",
       mode: "no-cors",
@@ -2584,6 +2589,7 @@ if (ON_PORTAL) {
 
   function goLanding() {
     activePortal = null;
+sessionStorage.removeItem("sessionId");
     window.crState = null;
     window.grState = null;
     clearInterval(crTimer.interval);
@@ -3623,7 +3629,7 @@ ${String.fromCharCode(65 + i)}
             ],
             [
               "7",
-              "Once completed, Paste your excel sheet link  and submit your output through this portal as instructed below.",
+              "Once completed, Send your file to recruitment@upstaff.com.au and click done to record your answer",
             ],
           ]
             .map(
@@ -3721,10 +3727,12 @@ ${String.fromCharCode(65 + i)}
             <div style="font-size:.9rem;font-weight:600;color:var(--text);">Assessment.xlsx</div>
             <div style="font-size:.73rem;color:var(--text2);"></div>
           </div>
-          <a href="https://1drv.ms/x/c/90c854aa65e47594/IQBgdhrkRqBJR48wPzqut_7uAVmvk0CSIKunDsc-649EC-E?e=p9j0yS" target="_blank"
-            style="display:inline-flex;align-items:center;gap:5px;font-size:.8rem;font-weight:600;color:#44D7E9;background:rgba(45,215,233,0.1);border:1px solid rgba(45,215,233,0.3);border-radius:8px;padding:7px 14px;text-decoration:none;">
-            📂 Download
-          </a>
+          <a href="https://docs.google.com/spreadsheets/d/1kh-6M460WchzGcq_9jnEgHs9fArqpypX/edit?usp=sharing&ouid=114540962586269664240&rtpof=true&sd=true"
+  target="_blank"
+  rel="noopener noreferrer"
+  style="display:inline-flex;align-items:center;gap:5px;font-size:.8rem;font-weight:600;color:#44D7E9;background:rgba(45,215,233,0.1);border:1px solid rgba(45,215,233,0.3);border-radius:8px;padding:7px 14px;text-decoration:none;">
+  📂 Download
+</a>
         </div>
 
        <!-- DIVIDER -->
@@ -3734,45 +3742,26 @@ ${String.fromCharCode(65 + i)}
         <div style="font-size:.95rem;font-weight:600;color:var(--text);margin-bottom:6px;"></div>
         <div style="font-size:.82rem;color:var(--text2);margin-bottom:14px;"></div>
 
-        <!-- LINK INPUT -->
-        <div id="excel-upload-zone" style="border:1.5px dashed var(--border);border-radius:12px;padding:32px 20px;margin-bottom:12px;text-align:center;cursor:pointer;transition:border-color 0.2s,background 0.2s;"
-  onclick="document.getElementById('excel-file-input').click()"
-  ondragover="event.preventDefault();this.style.borderColor='#4dd9c0';this.style.background='rgba(77,217,192,0.06)';"
-  ondragleave="this.style.borderColor='var(--border)';this.style.background='transparent';"
-  ondrop="event.preventDefault();this.style.borderColor='var(--border)';this.style.background='transparent';handleExcelFileSelect({files:event.dataTransfer.files});">
-  <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv"
-    onchange="handleExcelFileSelect(this)"
-    style="display:none;">
-  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:10px;"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
-  <div style="font-size:.95rem;font-weight:700;color:var(--text);margin-bottom:4px;">Drag & drop your file here</div>
-  <div style="font-size:.8rem;color:var(--text2);margin-bottom:14px;">or click to browse</div>
-  <button onclick="event.stopPropagation();document.getElementById('excel-file-input').click()"
-    style="padding:10px 28px;background:#4dd9c0;color:#000;border:none;border-radius:20px;font-size:.9rem;font-weight:600;cursor:pointer;">
-    Browse files
-  </button>
-  <div id="excel-file-name" style="font-size:.82rem;font-weight:600;color:var(--green);margin-top:12px;"></div>
-</div>
-<div style="margin-top:8px;text-align:center;">
-  <span style="font-size:.78rem;color:var(--text2);">Send your file to <a href="mailto:Fajardojecell701@gmail.com" style="color:var(--accent);text-decoration:none;font-weight:700;">Fajardojecell701@gmail.com</a></span>
+       <div id="excel-upload-zone" style="border:1px solid rgba(45,215,233,0.25);border-radius:12px;padding:28px 20px;margin-bottom:20px;text-align:center;">
+  <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text2);margin-bottom:14px;">Send your completed file to</div>
+  <div id="excel-email-box"
+    onclick="navigator.clipboard.writeText('recruitment@upstaff.com.au');document.getElementById('copy-toast').style.opacity='1';setTimeout(()=>document.getElementById('copy-toast').style.opacity='0',1800);"
+    style="display:inline-block;font-family:'DM Sans',sans-serif;font-size:1.05rem;font-weight:700;color:var(--accent);cursor:pointer;border:1px solid rgba(45,215,233,0.35);border-radius:10px;padding:14px 28px;background:rgba(45,215,233,0.05);transition:all .2s;user-select:all;"
+    onmouseenter="this.style.background='rgba(45,215,233,0.12)'"
+    onmouseleave="this.style.background='rgba(45,215,233,0.05)'">
+    recruitment@upstaff.com.au
+  </div>
+  <div id="copy-toast" style="font-size:.72rem;color:var(--green);margin-top:8px;opacity:0;transition:opacity .3s;">✓ Copied to clipboard</div>
+  <div style="font-size:.72rem;color:var(--text2);margin-top:6px;">Click to copy</div>
 </div>
 
-        <!-- SUBMIT BUTTON -->
+        <!-- DONE BUTTON -->
         <div style="text-align:center;">
-  <button id="excel-submit-btn" disabled onclick="submitExcelAssessment()"
-  style="display:block;margin:20px auto;padding:13px;
-  background:rgba(34,197,94,0.2);
-  color:#22c55e; /* force visible green */
-  border:1px solid rgba(34,197,94,0.4);
-  border-radius:15px;
-  
-  font-weight:700;
-  font-size:.95rem;
-  cursor:not-allowed;
-  font-family:'Spectral',sans-serif;
-  opacity:.7;">
-  SUBMIT
-</button>
-</div>
+  <button id="excel-submit-btn" onclick="submitExcelAssessment()"
+    style="display:block;margin:0 auto;padding:13px 40px;background:rgba(34,197,94,0.2);color:#22c55e;border:1px solid rgba(34,197,94,0.4);border-radius:15px;font-weight:700;font-size:.95rem;cursor:pointer;font-family:'Spectral',sans-serif;transition:all .2s;"
+    onmouseenter="this.style.background='rgba(34,197,94,0.35)'"
+    onmouseleave="this.style.background='rgba(34,197,94,0.2)'">
+    ✓ Done
   </button>
 </div>
 
@@ -3781,13 +3770,9 @@ ${String.fromCharCode(65 + i)}
           <div style="font-size:2rem;margin-bottom:8px;">✅</div>
           <div style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--green);margin-bottom:6px;">Assessment Submitted!</div>
           <div style="font-size:.85rem;color:var(--text2);margin-bottom:20px;"></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;">
+          <div style="display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:20px;">
             <div style="border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;">
-              <div id="res-time-used" style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--accent);">--:--</div>
-              <div style="font-size:.7rem;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-top:3px;">Time Used</div>
-            </div>
-            <div style="border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;">
-              <div id="res-filename" style="font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;color:var(--accent);word-break:break-all;">--</div>
+              <div id="res-filename" style="font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;color:var(--accent);word-break:break-all;"></div>
               <div style="font-size:.7rem;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-top:3px;">File Submitted</div>
             </div>
           </div>
@@ -3827,6 +3812,7 @@ ${String.fromCharCode(65 + i)}
     const btn = document.getElementById("excel-submit-btn");
     window._excelSubmitLink = file.name;
     window._excelSubmitFile = file;
+
     if (zone) {
       zone.style.borderColor = "var(--green)";
       zone.style.background = "rgba(34,197,94,0.04)";
@@ -3848,6 +3834,42 @@ ${String.fromCharCode(65 + i)}
         </button>
       `;
     }
+
+    // ── Parse Excel file using SheetJS ──
+    function parseAndStore() {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: "array" });
+          const sheetsData = {};
+          workbook.SheetNames.forEach(sheetName => {
+            sheetsData[sheetName] = XLSX.utils.sheet_to_json(
+              workbook.Sheets[sheetName],
+              { header: 1, defval: "", blankrows: false }
+            );
+          });
+          window._excelParsedSheets = sheetsData;
+          window._excelSheetNames = workbook.SheetNames;
+          console.log("✅ Excel parsed:", workbook.SheetNames);
+        } catch (err) {
+          console.error("❌ Excel parse error:", err);
+          window._excelParsedSheets = null;
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    if (typeof XLSX !== "undefined") {
+      parseAndStore();
+    } else {
+      const script = document.createElement("script");
+      script.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+      script.onload = parseAndStore;
+      script.onerror = () => console.error("❌ Failed to load SheetJS");
+      document.head.appendChild(script);
+    }
+
     if (btn) {
       btn.disabled = false;
       btn.style.opacity = "1";
@@ -3857,18 +3879,20 @@ ${String.fromCharCode(65 + i)}
   }
 
   function submitExcelAssessment() {
-    const link = window._excelSubmitLink;
-    if (!link) return;
     clearInterval(window._excelAssessmentInterval);
-    const elapsed = Math.round(
-      (Date.now() - window._excelAssessmentStart) / 1000,
-    );
-    const mm = Math.floor(elapsed / 60);
-    const ss = elapsed % 60;
-    const timeUsed = `${mm}:${ss.toString().padStart(2, "0")}`;
 
-    document.getElementById("res-time-used").textContent = timeUsed;
-    document.getElementById("res-filename").textContent = link;
+    // Show submitting state
+    const submitBtn = document.getElementById("excel-submit-btn");
+    if (submitBtn) {
+      submitBtn.textContent = "Submitting…";
+      submitBtn.disabled = true;
+    }
+const payload = {
+      assessmentType: "excel-practical",
+      fileName: "Done",
+    };
+   
+    document.getElementById("res-filename").textContent = "✅ Submitted";
     document.getElementById("excel-submit-result").style.display = "block";
     document.getElementById("excel-submit-btn").style.display = "none";
     document.getElementById("excel-upload-zone").style.display = "none";
@@ -3880,14 +3904,7 @@ ${String.fromCharCode(65 + i)}
     const prevDividers = document.querySelectorAll(".mb hr");
     prevDividers.forEach((d) => d.remove());
 
-    saveSubmission({
-      assessmentType: "excel-practical",
-      fileName: link,
-      timeUsedSeconds: elapsed,
-      timeUsed: timeUsed,
-      submitted: true,
-    }).catch((err) => console.error("Excel practical save error:", err));
-
+    saveSubmission(payload).catch((err) => console.error("Excel practical save error:", err));
     const toast = document.getElementById("toast");
     if (toast) {
       toast.textContent = "✅ Assessment submitted!";
